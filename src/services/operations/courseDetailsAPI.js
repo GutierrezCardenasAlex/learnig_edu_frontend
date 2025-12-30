@@ -377,27 +377,38 @@ export const getFullDetailsOfCourse = async (courseId, token) => {
 // ================ mark Lecture As Complete ================
 export const markLectureAsComplete = async (data, token) => {
   let result = null
-  // console.log("mark complete data", data)
   const toastId = toast.loading("Loading...")
-  try {
-    const response = await apiConnector("POST", LECTURE_COMPLETION_API, data, {
-      Authorization: `Bearer ${token}`,
-    })
-    console.log("MARK_LECTURE_AS_COMPLETE_API API RESPONSE............", response)
 
-    if (!response.data.message) {
-      throw new Error(response.data.error)
+  try {
+    const response = await apiConnector(
+      "POST",
+      LECTURE_COMPLETION_API, // SIN courseId aquí
+      data,                  // 👈 aquí viaja courseId
+      {
+        Authorization: `Bearer ${token}`,
+      }
+    )
+
+    if (!response.data.success) {
+      throw new Error(response.data.message)
     }
+
     toast.success("Lecture Completed")
     result = true
   } catch (error) {
     console.log("MARK_LECTURE_AS_COMPLETE_API API ERROR............", error)
-    toast.error(error.message)
+    toast.error(
+      error.response?.data?.message ||
+      error.message ||
+      "Something went wrong"
+    )
     result = false
   }
+
   toast.dismiss(toastId)
   return result
 }
+
 
 
 // ================ create Course Rating  ================

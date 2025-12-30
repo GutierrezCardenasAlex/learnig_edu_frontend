@@ -136,16 +136,23 @@ const VideoDetails = () => {
 
   // handle Lecture Completion
   const handleLectureCompletion = async () => {
-    setLoading(true)
-    const res = await markLectureAsComplete(
-      { courseId: courseId, subsectionId: subSectionId },
-      token
-    )
-    if (res) {
-      dispatch(updateCompletedLectures(subSectionId))
-    }
-    setLoading(false)
+  setLoading(true)
+
+  const res = await markLectureAsComplete(
+    {
+      courseId,
+      subSectionId,
+    },
+    token
+  )
+
+  if (res) {
+    dispatch(updateCompletedLectures(subSectionId))
   }
+
+  setLoading(false)
+}
+
 
   const { courseViewSidebar } = useSelector(state => state.sidebar)
 
