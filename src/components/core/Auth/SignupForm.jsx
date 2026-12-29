@@ -25,6 +25,7 @@ function SignupForm() {
     password: "",
     confirmPassword: "",
   });
+  const [errors, setErrors] = useState({})
 
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
@@ -37,20 +38,59 @@ function SignupForm() {
       ...prevData,
       [e.target.name]: e.target.value,
     }));
+    setErrors((prevErrors) => ({
+      ...prevErrors,
+      [e.target.name]: "",
+    }))
 
     // console.log('signup form data - ', formData);
   };
 
+  const validateForm = () => {
+    const nextErrors = {}
+    const emailValue = email.trim()
+
+    if (!firstName.trim()) {
+      nextErrors.firstName = "Debe ingresar su nombre"
+    }
+
+    if (!lastName.trim()) {
+      nextErrors.lastName = "Debe ingresar sus apellidos"
+    }
+
+    if (!emailValue) {
+      nextErrors.email = "Debe ingresar su correo electrónico"
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
+      nextErrors.email = "Ingrese un correo electrónico válido"
+    }
+
+    if (!password.trim()) {
+      nextErrors.password = "Debe ingresar una contraseña"
+    }
+
+    if (!confirmPassword.trim()) {
+      nextErrors.confirmPassword = "Debe confirmar su contraseña"
+    } else if (password !== confirmPassword) {
+      nextErrors.confirmPassword = "La contraseña no coincide"
+    }
+
+    setErrors(nextErrors)
+    return Object.keys(nextErrors).length === 0
+  }
+
   // Handle Form Submission
-  const handleOnSubmit = (e) => {
+  const handleOnSubmit = async (e) => {
     e.preventDefault();
 
-    if (password !== confirmPassword) {
-      toast.error("La contraseña no coincide")
+    if (!validateForm()) {
+      toast.error("Complete los datos requeridos")
       return;
     }
     const signupData = {
       ...formData,
+      firstName: firstName.trim(),
+      lastName: lastName.trim(),
+      email: email.trim(),
       accountType,
     };
 
@@ -58,7 +98,11 @@ function SignupForm() {
     // To be used after otp verification
     dispatch(setSignupData(signupData));
     // Send OTP to user for verification
-    dispatch(sendOtp(formData.email, navigate));
+    const otpSent = await dispatch(sendOtp(signupData.email, navigate));
+
+    if (!otpSent) {
+      return
+    }
 
     // Reset form data
     setFormData({
@@ -75,7 +119,7 @@ function SignupForm() {
   const tabData = [
     {
       id: 1,
-      tabName: "Estudente",
+      tabName: "Estudiante",
       type: ACCOUNT_TYPE.STUDENT,
     },
     {
@@ -91,7 +135,7 @@ function SignupForm() {
       <Tab tabData={tabData} field={accountType} setField={setAccountType} />
 
       {/* Form */}
-      <form onSubmit={handleOnSubmit} className="flex w-full flex-col gap-y-4">
+      <form onSubmit={handleOnSubmit} noValidate className="flex w-full flex-col gap-y-4">
         <div className="flex gap-x-4">
           {/* First Name */}
           <label>
@@ -99,7 +143,6 @@ function SignupForm() {
               Nombre <sup className="text-pink-200">*</sup>
             </p>
             <input
-              required
               type="text"
               name="firstName"
               value={firstName}
@@ -110,6 +153,9 @@ function SignupForm() {
               }}
               className="w-full rounded-[0.5rem] bg-richblack-800 p-[12px] text-richblack-5 outline-none"
             />
+            {errors.firstName && (
+              <p className="mt-1 text-xs text-pink-200">{errors.firstName}</p>
+            )}
           </label>
 
           {/* Last Name */}
@@ -118,7 +164,6 @@ function SignupForm() {
               Apellidos <sup className="text-pink-200">*</sup>
             </p>
             <input
-              required
               type="text"
               name="lastName"
               value={lastName}
@@ -129,6 +174,9 @@ function SignupForm() {
               }}
               className="w-full rounded-[0.5rem] bg-richblack-800 p-[12px] text-richblack-5 outline-none"
             />
+            {errors.lastName && (
+              <p className="mt-1 text-xs text-pink-200">{errors.lastName}</p>
+            )}
           </label>
         </div>
 
@@ -138,8 +186,7 @@ function SignupForm() {
             Email <sup className="text-pink-200">*</sup>
           </p>
           <input
-            required
-            type="text"
+            type="email"
             name="email"
             value={email}
             onChange={handleOnChange}
@@ -149,6 +196,9 @@ function SignupForm() {
             }}
             className="w-full rounded-[0.5rem] bg-richblack-800 p-[12px] text-richblack-5 outline-none"
           />
+          {errors.email && (
+            <p className="mt-1 text-xs text-pink-200">{errors.email}</p>
+          )}
         </label>
 
 
@@ -159,7 +209,6 @@ function SignupForm() {
               Crear Contraseña <sup className="text-pink-200">*</sup>
             </p>
             <input
-              required
               type={showPassword ? "text" : "password"}
               name="password"
               value={password}
@@ -170,7 +219,10 @@ function SignupForm() {
               }}
               className="w-full rounded-[0.5rem] bg-richblack-800 p-[12px] pr-10 text-richblack-5 outline-none"
             />
-            <span
+            {errors.password && (
+              <p className="mt-1 text-xs text-pink-200">{errors.password}</p>
+            )}
+            <button type="button" aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'} title={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
               onClick={() => setShowPassword((prev) => !prev)}
               className="absolute right-3 top-[38px] z-[10] cursor-pointer"
             >
@@ -179,7 +231,7 @@ function SignupForm() {
               ) : (
                 <AiOutlineEye fontSize={24} fill="#AFB2BF" />
               )}
-            </span>
+            </button>
           </label>
 
           {/* Confirm Password  */}
@@ -188,7 +240,6 @@ function SignupForm() {
               Confirmar Contraseña <sup className="text-pink-200">*</sup>
             </p>
             <input
-              required
               type={showConfirmPassword ? "text" : "password"}
               name="confirmPassword"
               value={confirmPassword}
@@ -199,7 +250,10 @@ function SignupForm() {
               }}
               className="w-full rounded-[0.5rem] bg-richblack-800 p-[12px] pr-10 text-richblack-5 outline-none"
             />
-            <span
+            {errors.confirmPassword && (
+              <p className="mt-1 text-xs text-pink-200">{errors.confirmPassword}</p>
+            )}
+            <button type="button" aria-label={showConfirmPassword ? 'Ocultar confirmación' : 'Mostrar confirmación'} title={showConfirmPassword ? 'Ocultar confirmación' : 'Mostrar confirmación'}
               onClick={() => setShowConfirmPassword((prev) => !prev)}
               className="absolute right-3 top-[38px] z-[10] cursor-pointer"
             >
@@ -208,7 +262,7 @@ function SignupForm() {
               ) : (
                 <AiOutlineEye fontSize={24} fill="#AFB2BF" />
               )}
-            </span>
+            </button>
           </label>
         </div>
 

@@ -35,13 +35,16 @@ export function sendOtp(email, navigate) {
 
       navigate("/verify-email");
       toast.success("OTP Sent Successfully");
+      return true;
     } catch (error) {
       console.log("SENDOTP API ERROR --> ", error);
-      toast.error(error.response.data?.message);
+      toast.error(error.response?.data?.message || "No se pudo enviar el código de verificación");
       // toast.error("Could Not Send OTP")
+      return false;
+    } finally {
+      dispatch(setLoading(false));
+      toast.dismiss(toastId);
     }
-    dispatch(setLoading(false));
-    toast.dismiss(toastId);
   }
 }
 
@@ -70,14 +73,17 @@ export function signUp(accountType, firstName, lastName, email, password, confir
 
       toast.success("Signup Successful");
       navigate("/login");
+      return true;
     } catch (error) {
       console.log("SIGNUP API ERROR --> ", error);
       // toast.error(error.response.data.message);
-      toast.error("Invalid OTP");
+      toast.error(error.response?.data?.message || "Código de verificación incorrecto");
       // navigate("/signup")
+      return false;
+    } finally {
+      dispatch(setLoading(false))
+      toast.dismiss(toastId)
     }
-    dispatch(setLoading(false))
-    toast.dismiss(toastId)
   }
 }
 
@@ -117,7 +123,7 @@ export function login(email, password, navigate) {
       navigate("/dashboard/my-profile");
     } catch (error) {
       console.log("LOGIN API ERROR.......", error)
-      toast.error(error.response?.data?.message)
+      toast.error(error.response?.data?.message || "Correo o contraseña incorrectos")
     }
     dispatch(setLoading(false))
     toast.dismiss(toastId)

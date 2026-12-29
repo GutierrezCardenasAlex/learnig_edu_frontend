@@ -49,5 +49,12 @@ export const sidebarLinks = [
     type: ACCOUNT_TYPE.ADMIN,
     icon: "VscHistory",
   },
+  {
+    id: 8,
+    name: "Examen",
+    path: "/dashboard/orders",
+    type: ACCOUNT_TYPE.INSTRUCTOR,
+    icon: "VscHistory",
+  },
 
 ];

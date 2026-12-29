@@ -10,11 +10,13 @@ function LoginAdmin() {
   const [password, setPassword] = useState("")
   const [attempts, setAttempts] = useState(0)
   const [access, setAccess] = useState(false)
+  const [error, setError] = useState("")
 
   const realPassword = "12345" // 🔒 Puedes cambiarlo luego
 
   const handleAccess = (e) => {
     e.preventDefault()
+    if (!password.trim()) { setError('Ingresa la contraseña de acceso.'); return }
 
     if (password === realPassword) {
       setAccess(true)
@@ -25,7 +27,7 @@ function LoginAdmin() {
       if (newAttempts >= 3) {
         navigate("/") // ❌ Falló 3 veces → redirige
       } else {
-        alert(`Contraseña incorrecta. Intentos restantes: ${3 - newAttempts}`)
+        setError(`Contraseña incorrecta. Intentos restantes: ${3 - newAttempts}`)
       }
     }
   }
@@ -35,23 +37,31 @@ function LoginAdmin() {
   // ----------------------------------
   if (!access) {
     return (
-      <div className="flex items-center justify-center h-screen bg-gray-100">
+      <main className="auth-page">
+        <div className="auth-form-panel auth-gate">
+        <p className="auth-eyebrow">ACADEMIA SIGZEN · ADMINISTRACIÓN</p>
         <form
           onSubmit={handleAccess}
-          className="p-6 bg-white shadow-xl rounded-xl w-80 text-center"
+          noValidate
         >
-          <h2 className="text-xl font-bold mb-4">Acceso restringido</h2>
+          <h1>Acceso de administrador</h1>
           <p className="text-sm text-gray-600 mb-4">
             Ingresa la contraseña para continuar
           </p>
 
+          <label htmlFor="admin-access">Contraseña de acceso</label>
           <input
+            id="admin-access"
+            autoComplete="current-password"
+            aria-invalid={!!error}
+            aria-describedby={error ? 'admin-access-error' : undefined}
             type="password"
             placeholder="Contraseña"
             className="border w-full p-2 rounded mb-4"
             value={password}
-            onChange={(e) => setPassword(e.target.value)}
+            onChange={(e) => { setPassword(e.target.value); setError('') }}
           />
+          {error && <p id="admin-access-error" role="alert" className="text-pink-200 text-sm">{error}</p>}
 
           <button
             type="submit"
@@ -64,7 +74,8 @@ function LoginAdmin() {
             Intentos restantes: {3 - attempts}
           </p>
         </form>
-      </div>
+        </div>
+      </main>
     )
   }
 
@@ -77,7 +88,7 @@ function LoginAdmin() {
       description1="Establece y gestiona la plataforma educativa."
       description2="Listo para administrar el aprendizaje."
       image={loginAdminImg}
-      formType="login"
+      formType="login-admin"
     />
   )
 }

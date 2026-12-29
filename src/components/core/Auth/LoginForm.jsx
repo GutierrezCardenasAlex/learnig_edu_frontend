@@ -12,6 +12,7 @@ function LoginForm() {
     email: "",
     password: "",
   });
+  const [errors, setErrors] = useState({})
 
   const [showPassword, setShowPassword] = useState(false)
 
@@ -22,26 +23,55 @@ function LoginForm() {
       ...prevData,
       [e.target.name]: e.target.value,
     }))
+    setErrors((prevErrors) => ({
+      ...prevErrors,
+      [e.target.name]: "",
+    }))
+  }
+
+  const validateForm = () => {
+    const nextErrors = {}
+    const emailValue = email.trim()
+
+    if (!emailValue) {
+      nextErrors.email = "Debe ingresar su correo electrónico"
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailValue)) {
+      nextErrors.email = "Ingrese un correo electrónico válido"
+    }
+
+    if (!password.trim()) {
+      nextErrors.password = "Debe ingresar su contraseña"
+    }
+
+    setErrors(nextErrors)
+    return Object.keys(nextErrors).length === 0
   }
 
   const handleOnSubmit = (e) => {
     e.preventDefault();
-    dispatch(login(email, password, navigate))
+
+    if (!validateForm()) {
+      return
+    }
+
+    dispatch(login(email.trim(), password, navigate))
   }
 
   return (
     <form
       onSubmit={handleOnSubmit}
+      noValidate
       className="mt-6 flex w-full flex-col gap-y-4"
     >
       <label className="w-full">
         <p className="mb-1 text-[0.875rem] leading-[1.375rem] text-richblack-5">
-          Email Address <sup className="text-pink-200">*</sup>
+          Correo electrónico <sup className="text-pink-200">*</sup>
         </p>
         <input
-          required
-          type="text"
+          type="email"
           name="email"
+          autoComplete="email"
+          aria-invalid={!!errors.email}
           value={email}
           onChange={handleOnChange}
           placeholder="Ingrese su correo electrónico"
@@ -50,16 +80,20 @@ function LoginForm() {
           }}
           className="w-full rounded-[0.5rem] bg-richblack-800 p-[12px] text-richblack-5 outline-none"
         />
+        {errors.email && (
+          <p className="mt-1 text-xs text-pink-200">{errors.email}</p>
+        )}
       </label>
 
       <label className="relative">
         <p className="mb-1 text-[0.875rem] leading-[1.375rem] text-richblack-5">
-          Password <sup className="text-pink-200">*</sup>
+          Contraseña <sup className="text-pink-200">*</sup>
         </p>
         <input
-          required
           type={showPassword ? "text" : "password"}
           name="password"
+          autoComplete="current-password"
+          aria-invalid={!!errors.password}
           value={password}
           onChange={handleOnChange}
           placeholder="Ingrese su contraseña"
@@ -68,7 +102,10 @@ function LoginForm() {
           }}
           className="w-full rounded-[0.5rem] bg-richblack-800 p-[12px] pr-12 text-richblack-5 outline-none"
         />
-        <span
+        {errors.password && (
+          <p className="mt-1 text-xs text-pink-200">{errors.password}</p>
+        )}
+        <button type="button" aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'} title={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
           onClick={() => setShowPassword((prev) => !prev)}
           className="absolute right-3 top-[38px] z-[10] cursor-pointer"
         >
@@ -77,10 +114,10 @@ function LoginForm() {
           ) : (
             <AiOutlineEye fontSize={24} fill="#AFB2BF" />
           )}
-        </span>
+        </button>
         <Link to="/forgot-password">
           <p className="mt-1 ml-auto max-w-max text-xs text-blue-100">
-            Forgot Password
+            ¿Olvidaste tu contraseña?
           </p>
         </Link>
       </label>

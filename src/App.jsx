@@ -187,7 +187,7 @@ function App() {
             )}
             {user?.accountType === ACCOUNT_TYPE.ADMIN && (
               <>
-                <Route path="dashboard/admin/orders" element={<AdminOrders />} />
+                <Route path="dashboard/orders" element={<AdminOrders />} />
               </>
             )}
         </Route>
@@ -208,9 +208,6 @@ function App() {
             />
           )}
         </Route>
-
-
-
 
         {/* Page Not Found (404 Page ) */}
         <Route path="*" element={<PageNotFound />} />

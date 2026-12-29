@@ -1,17 +1,21 @@
 
 import LoginForm from "./LoginForm"
 import SignupForm from "./SignupForm"
-import Img from './../../common/Img';
 import SignUpFormAdmin from "./SignUpFormAdmin";
+import { Link } from 'react-router-dom';
+import { FiArrowLeft, FiBookOpen } from 'react-icons/fi';
+import './Auth.css';
 
 
 function Template({ title, description1, description2, image, formType }) {
   // const { loading } = useSelector((state) => state.auth);
 
   return (
-    <div className="grid min-h-[calc(100vh-3.5rem)] place-items-center">
-      <div className="mx-auto flex w-11/12 max-w-maxContent flex-col-reverse justify-between gap-y-12 py-12 md:flex-row md:gap-y-0 md:gap-x-12">
-        <div className="mx-auto w-11/12 max-w-[450px] md:mx-0">
+    <main className="auth-page">
+      <div className="auth-layout">
+        <div className="auth-form-panel">
+          <Link to="/" className="auth-back"><FiArrowLeft /> Volver al inicio</Link>
+          <p className="auth-eyebrow">{formType.includes('admin') ? 'ADMINISTRACIÓN' : 'TU ESPACIO DE APRENDIZAJE'}</p>
           <h1 className="text-[1.875rem] font-semibold leading-[2.375rem] text-richblack-5">
             {title}
           </h1>
@@ -30,18 +34,26 @@ function Template({ title, description1, description2, image, formType }) {
           ) : (
             <LoginForm />
           )}
+          <p className="auth-switch">
+            {formType.startsWith('signup') ? '¿Ya tienes una cuenta? ' : '¿Primera vez en SigZen? '}
+            <Link to={formType.startsWith('signup') ? (formType.includes('admin') ? '/login-admin' : '/login') : (formType.includes('admin') ? '/signup-admin' : '/signup')}>
+              {formType.startsWith('signup') ? 'Inicia sesión' : 'Crea tu cuenta'}
+            </Link>
+          </p>
         </div>
 
 
-        <div className="relative max-w-[550px] md:mx-0 my-0">
-          <Img
+        <aside className="auth-visual">
+          <div className="auth-visual-heading"><FiBookOpen /><span>Academia SigZen</span></div>
+          <img
             src={image}
-            alt={formType}
-            className={' min-w-[105%] h-full text-white'}
+            alt=""
+            className="auth-illustration"
           />
-        </div>
+          <div className="auth-visual-copy"><h2>Un paso más cerca<br />de tu próxima meta.</h2><p>Aprende, practica y continúa creciendo a tu ritmo.</p></div>
+        </aside>
       </div>
-    </div>
+    </main>
   )
 }
 

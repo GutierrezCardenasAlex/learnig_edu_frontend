@@ -1,0 +1,30 @@
+.sigzen-nav { position: relative; z-index: 50; min-height: 64px; background: #14231c; color: #f4f7f5; border-bottom: 1px solid #31463a; letter-spacing: 0; }
+.sigzen-nav-inner { max-width: 1200px; width: calc(100% - 48px); min-height: 64px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.sigzen-brand { flex-shrink: 0; display: flex; align-items: center; gap: 8px; font-size: 22px; line-height: 1.1; font-weight: 700; }
+.sigzen-brand img { display: none; }
+.sigzen-brand-caption { display: block; margin-top: 5px; font-size: 9px; font-weight: 500; color: #c6dfd0; }
+.sigzen-links { display: flex; align-items: center; gap: 4px; font-size: 14px; }
+.sigzen-links > li > a { display: block; }
+.sigzen-links > li > a > p, .sigzen-links details { border-radius: 6px; padding: 10px 12px; }
+.sigzen-links a[aria-current=page] > p { background: #2d4636; color: #f6d44b; }
+.sigzen-links > li > a:hover > p { color: #f6d44b; }
+.sigzen-links details { position: relative; background: transparent; color: #e0e9e4; display: block; }
+.sigzen-links summary { display: flex; align-items: center; gap: 6px; cursor: pointer; list-style: none; }
+.sigzen-links summary::-webkit-details-marker { display: none; }
+.sigzen-links details > div { top: 100%; left: 0; transform: none; visibility: hidden; opacity: 0; width: 260px; max-height: 360px; overflow: auto; background: #f4f7f5; box-shadow: 0 12px 30px #0003; padding: 8px; }
+.sigzen-links details[open] > div { visibility: visible; opacity: 1; transform: none; }
+.sigzen-links details > div > div { display: none; }
+.sigzen-links details > div > a { padding: 12px; font-size: 14px; }
+.sigzen-nav-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.sigzen-login, .sigzen-signup { font-size: 13px; font-weight: 600; }
+.sigzen-nav-actions .sigzen-login > span, .sigzen-nav-actions .sigzen-signup > span { display: block; padding: 10px 14px; border: 1px solid #556b5d; background: transparent; color: #fff; border-radius: 6px; }
+.sigzen-nav-actions .sigzen-signup > span { background: #f6d44b; color: #17251c; border-color: #f6d44b; }
+.sigzen-menu-toggle { display: none; width: 40px; height: 40px; align-items: center; justify-content: center; font-size: 23px; border: 1px solid #556b5d; border-radius: 6px; }
+.sigzen-nav a:focus-visible, .sigzen-nav button:focus-visible, .sigzen-nav summary:focus-visible { outline: 2px solid #f6d44b; outline-offset: 3px; }
+@media(max-width: 1000px) {
+  .sigzen-menu-toggle { display: flex; }
+  .sigzen-links { display: none; position: absolute; top: 100%; left: 0; right: 0; padding: 16px 24px; background: #14231c; border-bottom: 1px solid #415b4a; max-height: 75vh; overflow: auto; }
+  .sigzen-links.is-open { display: flex; flex-direction: column; align-items: stretch; }
+  .sigzen-links details > div { position: static; width: 100%; margin-top: 12px; }
+}
+@media(max-width: 480px) { .sigzen-nav-inner { width: calc(100% - 28px); gap: 8px; } .sigzen-brand img { width: 100px; } .sigzen-nav-actions { gap: 6px; } .sigzen-nav-actions .sigzen-login > span, .sigzen-nav-actions .sigzen-signup > span { padding: 9px 8px; font-size: 12px; } .sigzen-menu-toggle { width: 34px; } }

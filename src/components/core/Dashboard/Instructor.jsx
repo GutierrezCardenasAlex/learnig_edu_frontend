@@ -105,7 +105,7 @@ export default function Instructor() {
               {totalAmount > 0 || totalStudents > 0 ? (
                 <InstructorChart courses={instructorData} />
               ) : (
-                <div className="flex-1 rounded-md bg-richblack-800 p-6">
+                <div className="flex-1 rounded-md bg-richblack-800 p-10">
                   <p className="text-lg font-bold text-richblack-5">Visualizar</p>
                   <p className="mt-4 text-xl font-medium text-richblack-50">
                     No hay suficientes datos para visualizar

@@ -5,8 +5,8 @@ function Login() {
   return (
     <Template
       title="Bienvenido de nuevo a SigZen"
-      description1="Desarrolle habilidades para el futuro"
-      description2="Educación para asegurar el futuro de tu carrera."
+      description1="Entra a tu cuenta y continúa donde lo dejaste."
+      description2=""
       image={loginImg}
       formType="login"
     />

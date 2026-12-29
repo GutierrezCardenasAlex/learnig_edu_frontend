@@ -32,6 +32,7 @@ import backgroundImg9 from '../assets/Images/random bg img/coding bg9.jpg'
 import backgroundImg10 from '../assets/Images/random bg img/coding bg10.jpg'
 import backgroundImg11 from '../assets/Images/random bg img/coding bg11.jpg'
 import LatinFlagsSection from '../components/common/LatinFlagsSection'
+import './Home.css'
 
 const randomImages = [
     backgroundImg1, backgroundImg2, backgroundImg3, backgroundImg4, backgroundImg5,
@@ -46,17 +47,15 @@ const Home = () => {
     // :::::::::::::::::::::::::::::::::::::::::::::::::::::
     // 1. Imagen aleatoria de fondo
     // :::::::::::::::::::::::::::::::::::::::::::::::::::::
-    const [backgroundImg, setBackgroundImg] = useState(null)
+    const [backgroundImg] = useState(backgroundImg3)
 
-    useEffect(() => {
-        setBackgroundImg(randomImages[Math.floor(Math.random() * randomImages.length)])
-    }, [])
 
 
     // :::::::::::::::::::::::::::::::::::::::::::::::::::::
     // 2. Datos del catálogo (cursos)
     // :::::::::::::::::::::::::::::::::::::::::::::::::::::
     const [catalogData, setCatalogData] = useState(null)
+    const [catalogLoading, setCatalogLoading] = useState(true)
     const dispatch = useDispatch()
 
     useEffect(() => {
@@ -66,6 +65,8 @@ const Home = () => {
                 setCatalogData(res)
             } catch (error) {
                 console.error("Error cargando catálogos: ", error)
+            } finally {
+                setCatalogLoading(false)
             }
         }
         fetchCatalog()
@@ -73,21 +74,20 @@ const Home = () => {
 
 
     return (
-        <React.Fragment>
+        <div className="sigzen-home">
 
             {/* ::::::::::::::::::::::::::::::::::::::::: */}
             {/* HERO SECTION - Background Random Image */}
             {/* ::::::::::::::::::::::::::::::::::::::::: */}
-            <div className="w-full h-[450px] md:h-[650px] absolute top-0 left-0 opacity-[0.3] overflow-hidden">
+            <div className="home-hero-image" aria-hidden="true">
                 <img src={backgroundImg} alt="Background" className="w-full h-full object-cover" />
-                <div className="absolute left-0 bottom-0 w-full h-[250px] opacity_layer_bg"></div>
             </div>
 
 
             {/* ::::::::::::::::::::::::::::::::::::::::: */}
             {/* SECTION 1 - Hero principal */}
             {/* ::::::::::::::::::::::::::::::::::::::::: */}
-            <section className="relative h-[450px] md:h-[550px] flex flex-col justify-center mx-auto w-11/12 max-w-maxContent items-center text-white">
+            <section className="home-hero">
 
                 <Link to={"/signup"}>
                     <div className="z-0 group p-1 mx-auto rounded-full bg-richblack-800 text-richblack-200 hover:scale-95 duration-200">
@@ -102,26 +102,39 @@ const Home = () => {
                     variants={fadeIn('left', 0.1)}
                     initial="hidden"
                     whileInView="show"
-                    className="text-3xl lg:text-4xl font-semibold mt-7 text-center"
+                    className="home-title"
                 >
-                    Impulsa tu futuro con  
-                    <HighlightText text="Cursos Online Profesionales" />
+                    Academia SigZen
                 </motion.h1>
 
                 <motion.p
                     variants={fadeIn('right', 0.1)}
                     initial="hidden"
                     whileInView="show"
-                    className="mt-4 w-[90%] text-center text-lg font-bold text-richblack-300"
+                    className="home-intro"
                 >
-                    Aprende desde cero hasta avanzado con clases, proyectos reales, certificaciones
-                    y una plataforma moderna hecha para estudiantes latinoamericanos.
+                    Tu siguiente paso empieza aprendiendo.
+                    Cursos online para desarrollar tus habilidades, clase a clase y a tu ritmo.
                 </motion.p>
 
-                <div className="flex gap-7 mt-8">
-                    <CTAButton active linkto="/signup">Empezar Ahora</CTAButton>
-                    <CTAButton active={false} linkto="/login">Ver Demostración</CTAButton>
+                <div className="home-actions">
+                    <a className="home-primary" href="#cursos">Explorar cursos <FaArrowRight aria-hidden="true" /></a>
+                    <Link className="home-secondary" to="/signup">Crear mi cuenta</Link>
                 </div>
+                <div className="home-benefits">
+                    <span>Clases en video</span><span>Aprende a tu ritmo</span><span>Comunidad latinoamericana</span>
+                </div>
+            </section>
+
+            <section id="cursos" className="home-catalog">
+                <div className="home-section-heading">
+                    <div><p className="home-eyebrow">SIGUE APRENDIENDO</p><h2>Encuentra tu próximo curso</h2></div>
+                    <Link to="/login">Mis cursos <FaArrowRight aria-hidden="true" /></Link>
+                </div>
+                {catalogLoading ? <p role="status" className="home-catalog-message">Cargando cursos...</p> : catalogData?.selectedCategory?.courses?.length ? (
+                    <Course_Slider Courses={catalogData.selectedCategory.courses} />
+                ) : <div className="home-catalog-message"><p>No hay cursos disponibles para mostrar en este momento.</p><Link to="/contact">Contactar con la academia <FaArrowRight aria-hidden="true" /></Link></div>}
+                {!!catalogData?.mostSellingCourses?.length && <><h3 className="mt-10 mb-4 text-xl font-semibold">Los más elegidos</h3><Course_Slider Courses={catalogData.mostSellingCourses} /></>}
             </section>
 
 
@@ -184,16 +197,6 @@ const Home = () => {
 />
 
 
-                {/* Course sliders */}
-                <div className="mt-14">
-                    <h2 className="text-white text-2xl mb-6">Cursos Recomendados 🏆</h2>
-                    <Course_Slider Courses={catalogData?.selectedCategory?.courses} />
-                </div>
-
-                <div className="mt-10">
-                    <h2 className="text-white text-2xl mb-6">Más Inscritos Hoy 🔥</h2>
-                    <Course_Slider Courses={catalogData?.mostSellingCourses} />
-                </div>
 
                 <ExploreMore />
             </section>
@@ -240,16 +243,16 @@ const Home = () => {
             <section className="text-white bg-richblack-900 px-3">
                 <InstructorSection />
 
-                <h1 className="text-center text-3xl lg:text-4xl font-semibold mt-8 flex items-center justify-center gap-3">
+                <h2 className="text-center text-3xl lg:text-4xl font-semibold mt-8 flex items-center justify-center gap-3">
                     Opiniones de Estudiantes <MdOutlineRateReview className="text-yellow-25" />
-                </h1>
+                </h2>
                 <ReviewSlider />
                 <LatinFlagsSection />
             </section>
 
             <Footer />
 
-        </React.Fragment>
+        </div>
     )
 }
 
